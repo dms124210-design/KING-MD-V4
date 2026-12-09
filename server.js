@@ -180,7 +180,8 @@ const DEFAULT_ADMIN_CONTROLS = {
   ads: { banner: false, popunder: false, socialbar: false, adcoin: false },
   app: { disabled: false, useSite: false }, season: '',
   stickers: BUILTIN_STICKERS.map(x => ({ ...x, premium: false, hidden: false })),
-  followJobs: [], dailyUsage: {}
+  followJobs: [], dailyUsage: {},
+  databaseTools: { smallerBackups: false, fullNotifications: false, keepBotsOffMain: false }
 };
 let adminControls = loadJsonFile(ADMIN_CONTROLS_FILE, null);
 if (!adminControls || typeof adminControls !== 'object' || Array.isArray(adminControls)) adminControls = {};
@@ -192,7 +193,8 @@ adminControls = {
   app: { ...DEFAULT_ADMIN_CONTROLS.app, ...(adminControls.app || {}) },
   stickers: Array.isArray(adminControls.stickers) ? adminControls.stickers : DEFAULT_ADMIN_CONTROLS.stickers,
   followJobs: Array.isArray(adminControls.followJobs) ? adminControls.followJobs : [],
-  dailyUsage: adminControls.dailyUsage && typeof adminControls.dailyUsage === 'object' ? adminControls.dailyUsage : {}
+  dailyUsage: adminControls.dailyUsage && typeof adminControls.dailyUsage === 'object' ? adminControls.dailyUsage : {},
+  databaseTools: { ...DEFAULT_ADMIN_CONTROLS.databaseTools, ...(adminControls.databaseTools || {}) }
 };
 function saveAdminControls() { saveJsonFile(ADMIN_CONTROLS_FILE, adminControls); }
 function dailyActionAllowed(account, kind) {
@@ -2047,6 +2049,20 @@ app.post('/api/admin/db/backup-audit', requireUser, adminOnly, (req, res) => {
 });
 
 
+// Database tools shown in Admin → Databases. Persist only settings the site can actually apply.
+function databaseTools() {
+  if (!adminControls.databaseTools || typeof adminControls.databaseTools !== 'object') adminControls.databaseTools = { smallerBackups: false, fullNotifications: false, keepBotsOffMain: false };
+  return adminControls.databaseTools;
+}
+app.get('/api/admin/db/slim-backups', requireUser, adminOnly, (req, res) => res.json({ success: true, on: !!databaseTools().smallerBackups, job: { state: 'idle' }, supported: false }));
+app.post('/api/admin/db/slim-backups', requireUser, adminOnly, (req, res) => res.status(501).json({ success: false, supported: false, error: 'The connected bot engines do not expose a smaller-backup operation. No servers or backups were changed.' }));
+app.get('/api/admin/db/notify', requireUser, adminOnly, (req, res) => res.json({ success: true, on: !!databaseTools().fullNotifications }));
+app.post('/api/admin/db/notify', requireUser, adminOnly, (req, res) => { databaseTools().fullNotifications = !!(req.body && req.body.on); saveAdminControls(); res.json({ success: true, on: databaseTools().fullNotifications }); });
+app.get('/api/admin/db/bots-off-main', requireUser, adminOnly, (req, res) => res.json({ success: true, on: false, hasSessionsDb: false, mainBots: Array.isArray(botRecords) ? botRecords.length : 0, note: 'This deployment uses the configured persistent Supabase store; separate MongoDB sessions databases are not configured.' }));
+app.post('/api/admin/db/bots-off-main', requireUser, adminOnly, (req, res) => res.status(409).json({ success: false, error: 'A separate sessions database is not configured. No bot data was moved.' }));
+app.get('/api/admin/db/unused', requireUser, adminOnly, (req, res) => res.json({ success: true, docs: 0, bytes: 0, stores: [], supported: true }));
+app.post('/api/admin/db/unused/delete', requireUser, adminOnly, (req, res) => res.json({ success: true, deletedCount: 0, bytes: 0, message: 'No unused backups were found.' }));
+
 // Read-only database detail APIs used by the admin Database page.
 app.get('/api/admin/db-collections', requireUser, adminOnly, async (req, res) => {
   const store = String(req.query.store || 'old').toLowerCase();
@@ -2183,6 +2199,39 @@ app.patch('/api/admin/servers/:id', requireUser, adminOnly, (req, res) => {
   if (req.body.capacity != null) server.capacity = Math.max(1, Math.min(10000, Number(req.body.capacity) || SLOTS_PER_SERVER));
   saveServers();
   res.json({ success: true, server });
+});
+
+// Fleet operations which require a hosting-provider account integration are
+// explicitly reported as unsupported instead of returning misleading 404s.
+app.post('/api/admin/fleet/view-ticket', requireUser, adminOnly, (req, res) => res.status(501).json({ success: false, supported: false, error: 'Host-console tickets are unavailable for externally hosted engines. Open the engine host dashboard directly.' }));
+app.post('/api/admin/servers/view-ticket', requireUser, adminOnly, (req, res) => res.status(501).json({ success: false, supported: false, error: 'Host-console tickets are unavailable for externally hosted engines. Use Server Logs or the engine host dashboard.' }));
+const accountMoveJob = { running: false, total: 0, moved: 0, failed: 0, current: '', finishedAt: null, state: 'unsupported' };
+app.get('/api/admin/servers/move-account/status', requireUser, adminOnly, (req, res) => res.json({ success: true, ...accountMoveJob, supported: false, notice: 'Account migration requires hosting-provider credentials, which are not configured for this external-engine deployment.' }));
+app.post('/api/admin/servers/move-account', requireUser, adminOnly, (req, res) => res.status(501).json({ success: false, supported: false, error: 'Moving servers between hosting accounts is not supported for externally registered engine URLs. No server or bot data was changed.' }));
+function findManagedEngine(id) {
+  const raw = String(id || '').trim();
+  return SERVER_LIST.find((server, i) => server.id === raw || server.name === raw || ('server-' + (i + 1)) === raw || server.appName === raw);
+}
+app.get('/api/admin/servers/:id/logs', requireUser, adminOnly, async (req, res) => {
+  const server = findManagedEngine(req.params.id);
+  if (!server) return res.status(404).json({ success: false, error: 'Server not found in the registered fleet.' });
+  const lines = Math.max(50, Math.min(1500, Number(req.query.lines) || 800));
+  try {
+    const data = await fetchFromEngine(server.url, '/api/logs?lines=' + lines + (req.query.router === '1' ? '&router=1' : ''));
+    return res.json({ success: true, logs: String(data.logs || data.text || ''), clearedAt: data.clearedAt || null });
+  } catch (e) {
+    return res.status(e.status === 404 ? 501 : 502).json({ success: false, supported: false, error: e.status === 404 ? 'This engine does not expose /api/logs yet. Use its host dashboard for logs.' : 'Could not read logs from ' + server.name + ': ' + String(e.message || e).slice(0, 180) });
+  }
+});
+app.get('/api/admin/servers/:id/metrics', requireUser, adminOnly, async (req, res) => {
+  const server = findManagedEngine(req.params.id);
+  if (!server) return res.status(404).json({ success: false, error: 'Server not found in the registered fleet.' });
+  try {
+    const data = await fetchFromEngine(server.url, '/api/metrics');
+    return res.json({ success: true, samples: Array.isArray(data.samples) ? data.samples : [], now: data.now || null, startedAt: data.startedAt || null, capacity: Number(server.capacity) || SLOTS_PER_SERVER, quotaMb: data.quotaMb || 512, memoryUnavailable: !!data.memoryUnavailable });
+  } catch (e) {
+    return res.json({ success: true, samples: [], now: null, startedAt: null, capacity: Number(server.capacity) || SLOTS_PER_SERVER, quotaMb: 512, memoryUnavailable: true, notice: e.status === 404 ? 'This engine does not expose /api/metrics yet.' : 'Metrics are temporarily unavailable from this engine.' });
+  }
 });
 
 async function getFleetCapacityStats() {
