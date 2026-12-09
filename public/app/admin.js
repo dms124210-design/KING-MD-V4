@@ -691,12 +691,30 @@
     }
     function addSheet() {
       var accts = data.herokuAccounts || [{ n: 1 }], acN = (accts.filter(function (x) { return !x.locked; })[0] || accts[0] || { n: 1 }).n;
-      var s = KM.sheet({ title: 'Add servers', html: '<p class="sub" style="margin-bottom:12px">New servers are created and set up by themselves (a few minutes each).</p>' +
+      var s = KM.sheet({ title: 'Add servers', html: '<p class="sub" style="margin-bottom:12px">Register an existing Railway or other HTTPS bot engine by its link. It will be saved in the server registry, so you do not need to edit app files. You can also create hosted servers below.</p>' +
+        '<label class="ad-lbl">Existing server link</label><input class="inp" type="url" placeholder="kingmd.up.railway.app" data-server-url autocomplete="url">' +
+        '<label class="ad-lbl">Server name (optional)</label><input class="inp" placeholder="KING MD Server" data-server-name maxlength="60">' +
+        '<label class="ad-lbl">Bot slots</label><input class="inp" type="number" min="1" max="10000" value="25" data-server-cap>' +
+        '<button class="btn block tap" data-register style="margin:8px 0 18px">' + ic('link') + ' Register server link</button><div class="sec"><h3>Create hosted servers</h3></div>' +
         '<label class="ad-lbl">How many</label><input class="inp" type="number" min="1" max="50" value="5" data-c>' +
         '<label class="ad-lbl">Bots per server</label><input class="inp" type="number" min="5" max="500" value="15" data-cap>' +
         '<label class="ad-lbl">Server account</label>' + dd('Account', 'Account ' + acN, 'ac') +
         '<div class="grp" style="margin-top:12px"><div class="row"><div class="rt"><b>Premium servers</b><small>Only Premium bots go there</small></div><button class="ad-sw" data-pr></button></div><div class="row"><div class="rt"><b>Admin only</b><small>Never used for public pairing</small></div><button class="ad-sw" data-ao></button></div></div>' +
         '<button class="btn block tap" data-ok style="margin-top:14px">' + ic('plus') + ' Create servers</button>' });
+      $('[data-register]', s.el).onclick = function () {
+        var url = String($('[data-server-url]', s.el).value || '').trim();
+        var name = String($('[data-server-name]', s.el).value || '').trim();
+        var capacity = parseInt($('[data-server-cap]', s.el).value, 10) || 25;
+        if (!url) return KM.toast('Enter the server link first', 'er');
+        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+        var parsed; try { parsed = new URL(url); } catch (_) {}
+        if (!parsed || !parsed.hostname || parsed.protocol !== 'https:' || parsed.username || parsed.password) return KM.toast('Enter a valid HTTPS server link', 'er');
+        var btn = $('[data-register]', s.el); btn.disabled = true; btn.textContent = 'Saving server link…';
+        api('/api/admin/servers/add', { method: 'POST', body: { url: url, name: name, capacity: capacity } }).then(function (d) {
+          if (d.success) { KM.toast('Server link saved. Checking its engine status…', 'ok'); s.close(); load(); }
+          else { btn.disabled = false; btn.innerHTML = ic('link') + ' Register server link'; KM.toast(d.error || 'Could not register server', 'er'); }
+        }).catch(function () { btn.disabled = false; btn.innerHTML = ic('link') + ' Register server link'; });
+      };
       $('[data-dd="ac"]', s.el).onclick = function () { pick('Server account', accts.filter(function (a) { return !a.locked; }).map(function (a) { return { v: String(a.n), l: 'Account ' + a.n, s: (a.email || 'key not answering') + ' · ' + a.servers + ' fleet' + (a.apps != null ? ' · ' + a.apps + ' apps in total' : '') + (a.daysLeft != null ? ' · ' + (a.daysLeft <= 0 ? '⏰ expired' : Math.ceil(a.daysLeft) + 'd left') : '') }; }), String(acN), function (v) { acN = +v; $('[data-dd="ac"] b', s.el).textContent = 'Account ' + acN; }); };
       $$('.ad-sw', s.el).forEach(function (x) { x.onclick = function () { x.classList.toggle('on'); }; });
       $('[data-ok]', s.el).onclick = function () {
