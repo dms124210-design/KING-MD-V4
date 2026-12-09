@@ -1,0 +1,50 @@
+{
+  "name": "KING MD V4",
+  "short_name": "KING MD",
+  "description": "KING MD V4 (KING MD Bot) — deploy your own free WhatsApp bot in seconds, no hosting required.",
+  "id": "/",
+  "start_url": "/app.html",
+  "scope": "/app",
+  "display": "standalone",
+  "background_color": "#030303",
+  "theme_color": "#ff2e93",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "play",
+      "id": "com.KING MD.v4",
+      "url": "https://KING MD-bot.name.ng/download"
+    },
+    {
+      "platform": "webapp",
+      "url": "https://KING MD-bot.name.ng/manifest.json"
+    }
+  ],
+  "prefer_related_applications": false
+}
