@@ -1,0 +1,38 @@
+[
+  {
+    "page": "referenced-by-client",
+    "type": "javascript",
+    "reference": "/push-sw.js",
+    "url": "https://KING MD-bot.name.ng/push-sw.js",
+    "status": "downloaded",
+    "path": "push-sw.js",
+    "bytes": 9389,
+    "sha256": "5dd837bee5f6402405f492b8905666e13a7db3e6ecdb0ba0cf7f91274dffb520"
+  },
+  {
+    "page": "referenced-by-client",
+    "type": "javascript",
+    "reference": "/vendor/altcha.js",
+    "url": "https://KING MD-bot.name.ng/vendor/altcha.js",
+    "status": "downloaded",
+    "path": "vendor/altcha.js",
+    "bytes": 121526,
+    "sha256": "00fc84b841de9efe900b8cbb88e6387a2e5bc116989961388ec89b8ce35f3a46"
+  },
+  {
+    "page": "referenced-by-client",
+    "type": "javascript",
+    "reference": "/changelog.js",
+    "url": "https://KING MD-bot.name.ng/changelog.js",
+    "status": "http-404",
+    "note": "Referenced by the public frontend but unavailable at retrieval time."
+  },
+  {
+    "page": "referenced-by-client",
+    "type": "javascript",
+    "reference": "/downloads/version.js",
+    "url": "https://KING MD-bot.name.ng/downloads/version.js",
+    "status": "http-404",
+    "note": "Referenced by the public frontend but unavailable at retrieval time."
+  }
+]

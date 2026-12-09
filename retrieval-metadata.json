@@ -1,0 +1,50 @@
+{
+  "retrieved_date": "2026-12-03",
+  "pages": [
+    {
+      "path": "index.html",
+      "url": "https://KING MD-bot.name.ng/",
+      "http_status": 200,
+      "bytes": 1476534,
+      "sha256": "a7958febe9ce50aeb1b8cf02ed60141d8544371a1c840cc31a3cd94eecc0980f"
+    },
+    {
+      "path": "app.html",
+      "url": "https://KING MD-bot.name.ng/app.html",
+      "http_status": 200,
+      "bytes": 4488,
+      "sha256": "794924d1efa6876e9f11f701849c98e387d70fc515fa6046eb8972786a39551d"
+    },
+    {
+      "path": "manifest.json",
+      "url": "https://KING MD-bot.name.ng/manifest.json",
+      "http_status": 200,
+      "bytes": 1156,
+      "sha256": "50b999157d283a40d00f3e62c5299de027440d84a3620d614294fe5e57feb417"
+    },
+    {
+      "path": "source-material/KING MD-V4.apk",
+      "source": "supplied APK, copied unchanged",
+      "bytes": 1138401,
+      "sha256": "f6d7fc27d131e6ed761bbfa0330ec599a0a0c9b71149c5517273b261553e2ddd"
+    }
+  ],
+  "checked_public_paths": [
+    {
+      "path": "/login",
+      "http_status": 404
+    },
+    {
+      "path": "/register",
+      "http_status": 404
+    },
+    {
+      "path": "/changelog.js",
+      "http_status": 404
+    },
+    {
+      "path": "/downloads/version.js",
+      "http_status": 404
+    }
+  ]
+}

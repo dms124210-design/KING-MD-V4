@@ -1,0 +1,31 @@
+{
+  "name": "KING MD V4",
+  "description": "KING MD V4 app server",
+  "repository": "",
+  "keywords": [
+    "node",
+    "express",
+    "whatsapp"
+  ],
+  "buildpacks": [
+    {
+      "url": "heroku/nodejs"
+    }
+  ],
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "basic"
+    }
+  },
+  "env": {
+    "JWT_SECRET": {
+      "description": "Set a long random secret before production use",
+      "generator": "secret"
+    },
+    "DATA_DIR": {
+      "description": "Persistent data directory where supported",
+      "value": "/app/data"
+    }
+  }
+}

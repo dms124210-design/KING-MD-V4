@@ -1,0 +1,191 @@
+[
+  {
+    "path": "favicon.ico",
+    "status": 200,
+    "contentType": "image/x-icon",
+    "bytes": 5335,
+    "sha256": "545b27b2c0235cca924bff3f1ff9d7d86f88c0e57559834243d67720519a6677",
+    "savedAs": "website-source/public/favicon.ico",
+    "finalUrl": "https://KING MD-bot.name.ng/favicon.ico"
+  },
+  {
+    "path": "favicon-48x48.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 3628,
+    "sha256": "781b7fd094033b7af87cfb6eadf4496fa9f168e5a2c95e803e264c97b74b13ad",
+    "savedAs": "website-source/public/favicon-48x48.png",
+    "finalUrl": "https://KING MD-bot.name.ng/favicon-48x48.png"
+  },
+  {
+    "path": "favicon-96x96.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 12547,
+    "sha256": "2992cd700b2afc936d58dba45fe62a3b1c5cb59658589f4628a5d73c48470a39",
+    "savedAs": "website-source/public/favicon-96x96.png",
+    "finalUrl": "https://KING MD-bot.name.ng/favicon-96x96.png"
+  },
+  {
+    "path": "apple-touch-icon.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 37813,
+    "sha256": "05f50e4af97989a8491ef9c520fd2f3ee45ab550e46cd5d866b7c9b3a57986a2",
+    "savedAs": "website-source/public/apple-touch-icon.png",
+    "finalUrl": "https://KING MD-bot.name.ng/apple-touch-icon.png"
+  },
+  {
+    "path": "icon-192.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 42352,
+    "sha256": "310d56e60ff5af63f9c1fcae6edc97dcc1e832f78c695f68bba11922eb9e6d8e",
+    "savedAs": "website-source/public/icon-192.png",
+    "finalUrl": "https://KING MD-bot.name.ng/icon-192.png"
+  },
+  {
+    "path": "icon-512.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 244327,
+    "sha256": "f20bc073670f1ed081d69f229b0d9ae68c11c87309093c0beaee29860e5657dc",
+    "savedAs": "website-source/public/icon-512.png",
+    "finalUrl": "https://KING MD-bot.name.ng/icon-512.png"
+  },
+  {
+    "path": "logo.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 1225324,
+    "sha256": "47adb6311b8bcfb2eb1ad84bc457d4e9a5c169dd2cef35fea6d5577ba4dcbb0e",
+    "savedAs": "website-source/public/logo.png",
+    "finalUrl": "https://KING MD-bot.name.ng/logo.png"
+  },
+  {
+    "path": "logo-aurora.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 1080302,
+    "sha256": "45d90a6c0c3994be9b462ffaa29f11cea0764c1267fcd3f97e0999a066cabd80",
+    "savedAs": "website-source/public/logo-aurora.png",
+    "finalUrl": "https://KING MD-bot.name.ng/logo-aurora.png"
+  },
+  {
+    "path": "logo-blue.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 110817,
+    "sha256": "9993f78107ddf9c05dc53dc8542f4b5c6f2a7a077f26f805e75677118d8538ee",
+    "savedAs": "website-source/public/logo-blue.png",
+    "finalUrl": "https://KING MD-bot.name.ng/logo-blue.png"
+  },
+  {
+    "path": "logo-gold.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 994094,
+    "sha256": "92a31bcc11c4ed1eed16403dbd88d74b6fcfd90bf6fe6d1f687568eecffb1a9c",
+    "savedAs": "website-source/public/logo-gold.png",
+    "finalUrl": "https://KING MD-bot.name.ng/logo-gold.png"
+  },
+  {
+    "path": "logo-green.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 905907,
+    "sha256": "2365d9140f738c8ca17ee43fd038441d9e8107b6db57d242cbf4fd5c610dbca8",
+    "savedAs": "website-source/public/logo-green.png",
+    "finalUrl": "https://KING MD-bot.name.ng/logo-green.png"
+  },
+  {
+    "path": "logo-orange.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 991698,
+    "sha256": "34c2e7228af4ee11d6d8b8f56efa17933e780b268f81c8d5758b983e9c0b0b38",
+    "savedAs": "website-source/public/logo-orange.png",
+    "finalUrl": "https://KING MD-bot.name.ng/logo-orange.png"
+  },
+  {
+    "path": "logo-purple.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 1096735,
+    "sha256": "3e96b7b907520cd5455119621fa4458b90a3c1347a1bedec69ce09961332f0c2",
+    "savedAs": "website-source/public/logo-purple.png",
+    "finalUrl": "https://KING MD-bot.name.ng/logo-purple.png"
+  },
+  {
+    "path": "logo-red.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 998183,
+    "sha256": "b875720b75fbbe1828a922da927152498a93474aee1c81b2ab17736d19d048c7",
+    "savedAs": "website-source/public/logo-red.png",
+    "finalUrl": "https://KING MD-bot.name.ng/logo-red.png"
+  },
+  {
+    "path": "features/deploy.svg",
+    "status": 200,
+    "contentType": "image/svg+xml",
+    "bytes": 2696,
+    "sha256": "08d173bc7d564ba5523521ab4ff3d463ee4e749528742755f75960929359c038",
+    "savedAs": "website-source/public/features/deploy.svg",
+    "finalUrl": "https://KING MD-bot.name.ng/features/deploy.svg"
+  },
+  {
+    "path": "features/chreact.svg",
+    "status": 200,
+    "contentType": "image/svg+xml",
+    "bytes": 3169,
+    "sha256": "40109d7f6c935f0ef14c1f924454cbe1e9e7c19f09718400abd23d1c52a1845d",
+    "savedAs": "website-source/public/features/chreact.svg",
+    "finalUrl": "https://KING MD-bot.name.ng/features/chreact.svg"
+  },
+  {
+    "path": "features/chvote.svg",
+    "status": 200,
+    "contentType": "image/svg+xml",
+    "bytes": 5166,
+    "sha256": "d9763f0cbf6fabdb20a426a42208cd0b91c48302af24db2b8ee8fb4250a17394",
+    "savedAs": "website-source/public/features/chvote.svg",
+    "finalUrl": "https://KING MD-bot.name.ng/features/chvote.svg"
+  },
+  {
+    "path": "features/spin.svg",
+    "status": 200,
+    "contentType": "image/svg+xml",
+    "bytes": 4520,
+    "sha256": "1b53fdad314ed39af55a6c357c6270b2f8b9f812754ecbc46b76294f6eb1128b",
+    "savedAs": "website-source/public/features/spin.svg",
+    "finalUrl": "https://KING MD-bot.name.ng/features/spin.svg"
+  },
+  {
+    "path": "features/managebot.svg",
+    "status": 200,
+    "contentType": "image/svg+xml",
+    "bytes": 3406,
+    "sha256": "1aba945b3d641aed989411e0d785af89641300142b3f7eb1542ad81e0ea550b6",
+    "savedAs": "website-source/public/features/managebot.svg",
+    "finalUrl": "https://KING MD-bot.name.ng/features/managebot.svg"
+  },
+  {
+    "path": "features/premium.svg",
+    "status": 200,
+    "contentType": "image/svg+xml",
+    "bytes": 2968,
+    "sha256": "4ed7efe2b3b3dc30567db6972c52497dbaddcdb1feb603ab45d214b7b9cd2fcd",
+    "savedAs": "website-source/public/features/premium.svg",
+    "finalUrl": "https://KING MD-bot.name.ng/features/premium.svg"
+  },
+  {
+    "path": "features/community.svg",
+    "status": 200,
+    "contentType": "image/svg+xml",
+    "bytes": 3650,
+    "sha256": "6fc7e05aa61be25aa140793a960ca000b06be5be9aa0c6820d518fe066573d7e",
+    "savedAs": "website-source/public/features/community.svg",
+    "finalUrl": "https://KING MD-bot.name.ng/features/community.svg"
+  }
+]

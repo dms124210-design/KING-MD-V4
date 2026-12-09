@@ -1,0 +1,11 @@
+{
+  "appUrl": "https://kingmdv4-production.up.railway.app",
+  "google": {
+    "clientId": "PASTE_GOOGLE_CLIENT_ID_HERE",
+    "clientSecret": "PASTE_NEW_GOOGLE_CLIENT_SECRET_HERE"
+  },
+  "github": {
+    "clientId": "Ov23li1ToMgNTdghfq3Y",
+    "clientSecret": "a061d6385b1593df81cd9250d06e4e16147fa6c9"
+  }
+}

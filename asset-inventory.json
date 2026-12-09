@@ -1,0 +1,362 @@
+[
+  {
+    "page": "index.html",
+    "type": "stylesheet",
+    "reference": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css",
+    "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css",
+    "status": "external-not-copied"
+  },
+  {
+    "page": "index.html",
+    "type": "stylesheet",
+    "reference": "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap",
+    "url": "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap",
+    "status": "external-not-copied"
+  },
+  {
+    "page": "index.html",
+    "type": "javascript",
+    "reference": "/xmas-deco.js",
+    "url": "https://KING MD-bot.name.ng/xmas-deco.js",
+    "status": "downloaded",
+    "path": "xmas-deco.js",
+    "bytes": 13587,
+    "sha256": "6e5f75520ee1e75afe9e1c07b173a91bcd85a4455eff5a5ed2edacf11a12f6a4"
+  },
+  {
+    "page": "index.html",
+    "type": "javascript",
+    "reference": "/season-art.js",
+    "url": "https://KING MD-bot.name.ng/season-art.js",
+    "status": "downloaded",
+    "path": "season-art.js",
+    "bytes": 26086,
+    "sha256": "00f7412d3e813228c0c1d903c8ceb1f66caa1aa88540102a85d9d310d6ce6646"
+  },
+  {
+    "page": "index.html",
+    "type": "javascript",
+    "reference": "/bal-ui.js",
+    "url": "https://KING MD-bot.name.ng/bal-ui.js",
+    "status": "downloaded",
+    "path": "bal-ui.js",
+    "bytes": 10579,
+    "sha256": "29d6f1ec694a225f46bd6d67e8d218d984ca57742b083f21b1d223f8b597f0b9"
+  },
+  {
+    "page": "index.html",
+    "type": "javascript",
+    "reference": "/botsite.js?v=mx7yc7y4",
+    "url": "https://KING MD-bot.name.ng/botsite.js?v=mx7yc7y4",
+    "status": "downloaded",
+    "path": "botsite.js",
+    "bytes": 54496,
+    "sha256": "3770ff193b41f18126f6cc38b8a1d048b26c33ccbb11b29290d8e3f130be18ba"
+  },
+  {
+    "page": "index.html",
+    "type": "javascript",
+    "reference": "/app/celebrate.js",
+    "url": "https://KING MD-bot.name.ng/app/celebrate.js",
+    "status": "downloaded",
+    "path": "app/celebrate.js",
+    "bytes": 26363,
+    "sha256": "7e63df94ffa79cfb444ef17253021e7f1b0b022ed5b530811f57f40c17e603f1"
+  },
+  {
+    "page": "app.html",
+    "type": "stylesheet",
+    "reference": "/app/app.css?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/app.css?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/app.css",
+    "bytes": 44367,
+    "sha256": "bc56ff87ca5f6f1e45d62434a583a4cd02eaaadcccd8691b06eaedd95f1afff4"
+  },
+  {
+    "page": "app.html",
+    "type": "stylesheet",
+    "reference": "/app/home.css?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/home.css?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/home.css",
+    "bytes": 7352,
+    "sha256": "4cbd337c8ea73e79d59c0a3d7cafd9fd03fda654f510302cd0615c0862aaf89e"
+  },
+  {
+    "page": "app.html",
+    "type": "stylesheet",
+    "reference": "/app/screens.css?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/screens.css?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/screens.css",
+    "bytes": 50904,
+    "sha256": "2c50502c30087fe230f953a5912fcb093b13a1159df3ddee698cb022a43eff97"
+  },
+  {
+    "page": "app.html",
+    "type": "stylesheet",
+    "reference": "/app/admin.css?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/admin.css?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/admin.css",
+    "bytes": 22618,
+    "sha256": "8b182cf60585d3c9eb8325cc6dd23822ba54258d51e6f7ad06b3fa12a04ebc80"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/core.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/core.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/core.js",
+    "bytes": 82016,
+    "sha256": "e322ced6202e3f13e462b5fd3668d2a8da1c5d20f071899bbefba20e1fad05a0"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/season.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/season.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/season.js",
+    "bytes": 15807,
+    "sha256": "3793c4bafb36adb1372179e0d88fc4f23f76a241c6c5ee5c77c23a352e99cb5e"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/install.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/install.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/install.js",
+    "bytes": 2682,
+    "sha256": "78d60d6155133b9f893dcf2305d5f306c3063aa2bb41f8cca50495ddba7402bf"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/home.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/home.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/home.js",
+    "bytes": 22608,
+    "sha256": "7db4d25a0c8331d5a534c6935e35afd7e753b6e8c15bd4fa4ef73b9aa1830f6c"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/premium.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/premium.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/premium.js",
+    "bytes": 30422,
+    "sha256": "d9809bd00efb1db53357b76e4492f4a70b41f2e4ca5a185af0587e86aa2b70e2"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/deploy.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/deploy.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/deploy.js",
+    "bytes": 33284,
+    "sha256": "fea1a932cd1c320c1b3b2eb32cf664f532b78366ddfdce2acc4eca474676f7a6"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/profile.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/profile.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/profile.js",
+    "bytes": 64324,
+    "sha256": "9cf3d2a7f25dd8823aebb3b070162c3de34b5028d2bf2c4e600a84e011587294"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/api.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/api.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/api.js",
+    "bytes": 9667,
+    "sha256": "f7d9eb58174b8beaedbfd21077bf03f3597387648e15ea5c74adf6e28c315892"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/settings.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/settings.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/settings.js",
+    "bytes": 37572,
+    "sha256": "1c5ffc58cf3c2bebb4b046d259456291e56c178b9727021a227e6058dc6349e5"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/services.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/services.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/services.js",
+    "bytes": 61213,
+    "sha256": "da4101020ebaeb670c440c0bbc02feeda93a3993a391757ecdd9913eb123f8c2"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/followers.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/followers.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/followers.js",
+    "bytes": 20502,
+    "sha256": "c662fa1b18f159ebfc7c5db2fddd2cadbf615759faeee3b098e5598b52bdf538"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/spin.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/spin.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/spin.js",
+    "bytes": 19119,
+    "sha256": "ea7784ad29fd94df9dcc8038bc1edf51e6273dfd08411004259234e104b4b20e"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/chat.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/chat.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/chat.js",
+    "bytes": 43349,
+    "sha256": "24653f38ebe1db9e6d4b0388445bebbf0e2f9771ddf73a98ae54bdf7023c9ec3"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/assistant.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/assistant.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/assistant.js",
+    "bytes": 7499,
+    "sha256": "f9717560ddb82224f990a1e9750f81810e20ea472988531815097bde24ec6adc"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/messages.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/messages.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/messages.js",
+    "bytes": 34463,
+    "sha256": "c82ad598ab4d713c47c04b054ffbbfbbb3f7fa512bd2620df18610e2e00c3450"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/announce.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/announce.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/announce.js",
+    "bytes": 24240,
+    "sha256": "7258f3ab6939df36242747df3d7674671f5fc21f760da1661be253a4962d5ef6"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/terminal.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/terminal.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/terminal.js",
+    "bytes": 10365,
+    "sha256": "1fe3f97f88d316528d67bd315f470aa6ce0b3d4cbb2bafad0fd3ce08a3b1cd98"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/content.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/content.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/content.js",
+    "bytes": 10648,
+    "sha256": "77982f97c6304161450db121acc86a9a27a57e22e75f523b116c9664ba547c8f"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/pages.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/pages.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/pages.js",
+    "bytes": 27665,
+    "sha256": "e3010653cea94661d4befcfdb0c278c7e91037cde78c72e44ac0f5fdc38abec1"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/admin.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/admin.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/admin.js",
+    "bytes": 304771,
+    "sha256": "b3faaa6128d4e99cf7b8ac61943f7ab97a4f7e39c88268ea7e49ddd2ca9e8a68"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/botsite-admin.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/botsite-admin.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/botsite-admin.js",
+    "bytes": 15464,
+    "sha256": "2111ceeeba8479dc3dd37a4590329632f7c12838cfa85c454ee0bcc4b2ad16e1"
+  },
+  {
+    "page": "app.html",
+    "type": "javascript",
+    "reference": "/app/onboard.js?v=d3ab4004cd",
+    "url": "https://KING MD-bot.name.ng/app/onboard.js?v=d3ab4004cd",
+    "status": "downloaded",
+    "path": "app/onboard.js",
+    "bytes": 10371,
+    "sha256": "1755260c00bfd4e0b94c93eb58686d3a32b8902f8b1911afd2b037d7b34ca4e0"
+  },
+  {
+    "page": "referenced-by-client",
+    "type": "javascript",
+    "reference": "/push-sw.js",
+    "url": "https://KING MD-bot.name.ng/push-sw.js",
+    "status": "downloaded",
+    "path": "push-sw.js",
+    "bytes": 9389,
+    "sha256": "5dd837bee5f6402405f492b8905666e13a7db3e6ecdb0ba0cf7f91274dffb520"
+  },
+  {
+    "page": "referenced-by-client",
+    "type": "javascript",
+    "reference": "/vendor/altcha.js",
+    "url": "https://KING MD-bot.name.ng/vendor/altcha.js",
+    "status": "downloaded",
+    "path": "vendor/altcha.js",
+    "bytes": 121526,
+    "sha256": "00fc84b841de9efe900b8cbb88e6387a2e5bc116989961388ec89b8ce35f3a46"
+  },
+  {
+    "page": "referenced-by-client",
+    "type": "javascript",
+    "reference": "/changelog.js",
+    "url": "https://KING MD-bot.name.ng/changelog.js",
+    "status": "http-404",
+    "note": "Referenced by the public frontend but unavailable at retrieval time."
+  },
+  {
+    "page": "referenced-by-client",
+    "type": "javascript",
+    "reference": "/downloads/version.js",
+    "url": "https://KING MD-bot.name.ng/downloads/version.js",
+    "status": "http-404",
+    "note": "Referenced by the public frontend but unavailable at retrieval time."
+  }
+]
