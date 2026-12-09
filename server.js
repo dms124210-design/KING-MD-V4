@@ -110,7 +110,7 @@ try {
 } catch (err) {
   console.warn('[OAuth] oauth.config.json unavailable; using environment variables:', err.message);
 }
-const APP_URL = (process.env.APP_URL || OAUTH_FILE_CONFIG.appUrl || 'https://kingmdv-4-mww2.vercel.app').replace(/\/+$/, '');
+const APP_URL = (process.env.APP_URL || OAUTH_FILE_CONFIG.appUrl || 'https://king-md-v4-com.up.railway.app').replace(/\/+$/, '');
 const JWT_SECRET = process.env.JWT_SECRET || PAIRING_CONFIG.JWT_SECRET;
 // Vercel functions are read-only except for /tmp. Local JSON is only a cache;
 // Supabase is the shared persistent store when configured.
@@ -133,7 +133,7 @@ function refreshServerUrls() {
     .map(x => String(x.url).replace(/\/+$/, ''));
 }
 refreshServerUrls();
-const ENGINE_URL = ENGINE_URLS[0] || 'https://king-md-v4-a6ls.onrender.com';
+const ENGINE_URL = ENGINE_URLS[0] || 'kingmd.up.railway.app';
 function saveServers() { saveJsonFile(SERVERS_FILE, SERVER_LIST); refreshServerUrls(); }
 function serverInfoForEngine(engineUrl) {
   const usedUrl = String(engineUrl || '').replace(/\/+$/, '');
