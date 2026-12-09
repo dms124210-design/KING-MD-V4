@@ -59,7 +59,21 @@ async function hydrateSupabaseState(force = false) {
     if (Array.isArray(state['hold-numbers']) && typeof holdNumbers !== 'undefined') holdNumbers = state['hold-numbers'];
     if (Array.isArray(state.bots)) botRecords = state.bots;
     if (Array.isArray(state.servers)) { SERVER_LIST = state.servers; refreshServerUrls(); }
-    if (state['admin-controls'] && typeof state['admin-controls'] === 'object') adminControls = state['admin-controls'];
+    if (state['admin-controls'] && typeof state['admin-controls'] === 'object') {
+      const cloudControls = state['admin-controls'];
+      adminControls = { ...DEFAULT_ADMIN_CONTROLS, ...cloudControls,
+        pages: { ...DEFAULT_ADMIN_CONTROLS.pages, ...(cloudControls.pages || {}) },
+        freeLimits: { ...DEFAULT_ADMIN_CONTROLS.freeLimits, ...(cloudControls.freeLimits || {}) },
+        ads: { ...DEFAULT_ADMIN_CONTROLS.ads, ...(cloudControls.ads || {}) },
+        app: { ...DEFAULT_ADMIN_CONTROLS.app, ...(cloudControls.app || {}) },
+        followers: { ...DEFAULT_ADMIN_CONTROLS.followers, ...(cloudControls.followers || {}) },
+        followerOrders: Array.isArray(cloudControls.followerOrders) ? cloudControls.followerOrders : [],
+        stickers: Array.isArray(cloudControls.stickers) ? cloudControls.stickers : DEFAULT_ADMIN_CONTROLS.stickers,
+        followJobs: Array.isArray(cloudControls.followJobs) ? cloudControls.followJobs : [],
+        dailyUsage: cloudControls.dailyUsage && typeof cloudControls.dailyUsage === 'object' ? cloudControls.dailyUsage : {},
+        databaseTools: { ...DEFAULT_ADMIN_CONTROLS.databaseTools, ...(cloudControls.databaseTools || {}) }
+      };
+    }
     if (Array.isArray(state.announcements)) announcements = state.announcements;
     if (Array.isArray(state.ratings)) siteRatings = state.ratings;
     if (Array.isArray(state.reports)) supportReports = state.reports;
@@ -175,7 +189,8 @@ const BUILTIN_STICKERS = [
 ];
 const DEFAULT_ADMIN_CONTROLS = {
   pages: { channelReact: true, channelVote: true, manageBot: true, referEarn: true },
-  maintenanceMode: false, paymentsOff: false, defaultBotSpaces: 3,
+  maintenanceMode: false, paymentsOff: false, flwAllMethods: false, defaultBotSpaces: 3,
+  followers: { price: 0, min: 1000, on: false }, followerOrders: [],
   freeLimits: { react: 3, vote: 3, max: 50 },
   ads: { banner: false, popunder: false, socialbar: false, adcoin: false },
   app: { disabled: false, useSite: false }, season: '',
@@ -194,7 +209,9 @@ adminControls = {
   stickers: Array.isArray(adminControls.stickers) ? adminControls.stickers : DEFAULT_ADMIN_CONTROLS.stickers,
   followJobs: Array.isArray(adminControls.followJobs) ? adminControls.followJobs : [],
   dailyUsage: adminControls.dailyUsage && typeof adminControls.dailyUsage === 'object' ? adminControls.dailyUsage : {},
-  databaseTools: { ...DEFAULT_ADMIN_CONTROLS.databaseTools, ...(adminControls.databaseTools || {}) }
+  databaseTools: { ...DEFAULT_ADMIN_CONTROLS.databaseTools, ...(adminControls.databaseTools || {}) },
+  followers: { ...DEFAULT_ADMIN_CONTROLS.followers, ...(adminControls.followers || {}) },
+  followerOrders: Array.isArray(adminControls.followerOrders) ? adminControls.followerOrders : []
 };
 function saveAdminControls() { saveJsonFile(ADMIN_CONTROLS_FILE, adminControls); }
 function dailyActionAllowed(account, kind) {
@@ -2557,7 +2574,7 @@ app.delete('/api/notifications/:id', requireUser, (req, res) => {
 app.get('/api/pages/status', (req, res) => res.json({
   success: true, pages: adminControls.pages, turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || null,
   maintenance: !!adminControls.maintenanceMode, maintenanceMode: !!adminControls.maintenanceMode,
-  paymentsOff: !!adminControls.paymentsOff, defaultBotSpaces: Number(adminControls.defaultBotSpaces || 3),
+  paymentsOff: !!adminControls.paymentsOff, flwAllMethods: !!adminControls.flwAllMethods, defaultBotSpaces: Number(adminControls.defaultBotSpaces || 3),
   freeLimits: adminControls.freeLimits, ads: adminControls.ads, app: adminControls.app,
   season: adminControls.season || ''
 }));
@@ -2575,6 +2592,31 @@ app.post('/api/admin/maintenance/toggle', requireUser, adminOnly, (req, res) => 
 app.post('/api/admin/payments/toggle', requireUser, adminOnly, (req, res) => {
   adminControls.paymentsOff = !adminControls.paymentsOff; saveAdminControls();
   res.json({ success:true, paymentsOff:adminControls.paymentsOff });
+});
+app.post('/api/admin/payments/flw-methods/toggle', requireUser, adminOnly, (req, res) => {
+  adminControls.flwAllMethods = !adminControls.flwAllMethods;
+  saveAdminControls();
+  res.json({ success: true, flwAllMethods: !!adminControls.flwAllMethods });
+});
+
+// Channel follower administration settings are stored with the other persistent
+// admin controls, so they survive restarts and serverless cold starts.
+app.get('/api/admin/followers', requireUser, adminOnly, (req, res) => {
+  const settings = { ...DEFAULT_ADMIN_CONTROLS.followers, ...(adminControls.followers || {}) };
+  const all = Array.isArray(adminControls.followerOrders) ? adminControls.followerOrders : [];
+  const status = String(req.query.status || 'processing');
+  const orders = status === 'all' ? all : all.filter(order => status === 'done' ? order.status === 'done' : order.status !== 'done');
+  res.json({ success: true, settings, orders, waiting: all.filter(order => order.status !== 'done').length, available: 0 });
+});
+app.post('/api/admin/followers/settings', requireUser, adminOnly, (req, res) => {
+  const body = req.body || {};
+  const price = Number(body.price);
+  const min = Math.floor(Number(body.min));
+  if (!Number.isFinite(price) || price < 0 || price > 1000000) return res.status(400).json({ success: false, error: 'Enter a valid price per follower.' });
+  if (!Number.isInteger(min) || min < 1 || min > 500000) return res.status(400).json({ success: false, error: 'Minimum order must be between 1 and 500,000.' });
+  adminControls.followers = { price, min, on: body.on === true };
+  saveAdminControls();
+  res.json({ success: true, settings: adminControls.followers });
 });
 app.post('/api/admin/settings/default-bot-spaces', requireUser, adminOnly, (req, res) => {
   const b=req.body||{}, value=Math.floor(Number(b.value));
