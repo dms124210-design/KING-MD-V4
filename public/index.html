@@ -3574,7 +3574,18 @@ body.adm-app .toasts{left:12px;right:12px;bottom:calc(76px + var(--aa-sab));alig
         <div class="card" style="padding:.8rem"><button class="btn bp bfw" onclick="A.adminFleetConsole()"><i class="fas fa-terminal"></i> Live logs of all servers</button></div>
         <div class="card" data-mc-top data-mc="Add Servers|fa-plus|Create new servers automatically">
           <div class="ctitle"><i class="fas fa-server"></i> Add Servers</div>
-          <div style="font-size:.82rem;color:var(--t2);margin-bottom:1rem;line-height:1.5">Creates real server apps automatically — each one runs its own copy of the bot with a session cap you set, and gets wired into pairing routing the moment it's live. Takes a minute or two per server (real Server builds). Nothing to configure on the server host's side first — same as your original app.</div>
+          <div style="font-size:.82rem;color:var(--t2);margin-bottom:1rem;line-height:1.5">Paste an existing Railway bot-engine URL to register a server you already deployed. You can also create new hosted servers below.</div>
+          <div style="border:1px solid var(--bd);border-radius:10px;padding:.75rem;margin-bottom:1rem">
+            <div style="font-weight:700;margin-bottom:.5rem"><i class="fas fa-link"></i> Add an existing server link</div>
+            <label style="font-size:.74rem;color:var(--t2);display:block;margin-bottom:.25rem">Railway engine URL</label>
+            <input type="url" id="fleetAddUrl" class="fi" placeholder="https://your-engine.up.railway.app" autocomplete="url" style="margin-bottom:.5rem">
+            <label style="font-size:.74rem;color:var(--t2);display:block;margin-bottom:.25rem">Server name (optional)</label>
+            <input type="text" id="fleetAddName" class="fi" placeholder="KING MD Server" maxlength="60" style="margin-bottom:.5rem">
+            <label style="font-size:.74rem;color:var(--t2);display:block;margin-bottom:.25rem">Bot slots / capacity</label>
+            <input type="number" id="fleetAddExistingCapacity" class="fi" value="25" min="1" max="10000" style="margin-bottom:.6rem">
+            <button class="btn bp bfw" type="button" onclick="A.adminFleetRegisterExisting()" id="fleetRegisterExistingBtn"><i class="fas fa-link"></i> Add Server Link</button>
+          </div>
+          <div style="font-size:.82rem;color:var(--t2);margin-bottom:.7rem;line-height:1.5">Or create new server apps automatically — each one runs its own copy of the bot.</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.6rem">
             <div>
               <label style="font-size:.74rem;color:var(--t2);display:block;margin-bottom:.25rem">How many servers</label>
@@ -12789,6 +12800,33 @@ const A = {
       if (!d.success) { this.toast(d.error || 'Failed', 'er'); return; }
       this.toast(pinned ? 'Pinned to the top' : 'Unpinned', 'ok'); this.adminLoadFleet();
     } catch { this.toast('Network error', 'er'); }
+  },
+
+  async adminFleetRegisterExisting() {
+    const urlInput = document.getElementById('fleetAddUrl');
+    const nameInput = document.getElementById('fleetAddName');
+    const capInput = document.getElementById('fleetAddExistingCapacity');
+    const btn = document.getElementById('fleetRegisterExistingBtn');
+    let url = String(urlInput?.value || '').trim();
+    const name = String(nameInput?.value || '').trim();
+    const capacity = Number(capInput?.value || 25);
+    if (!url) { this.toast('Paste the Railway server URL first', 'er'); urlInput?.focus(); return; }
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    let parsed;
+    try { parsed = new URL(url); } catch (_) {}
+    if (!parsed || parsed.protocol !== 'https:' || !parsed.hostname || parsed.username || parsed.password) { this.toast('Enter a valid HTTPS engine URL', 'er'); urlInput?.focus(); return; }
+    if (!Number.isInteger(capacity) || capacity < 1 || capacity > 10000) { this.toast('Capacity must be between 1 and 10000', 'er'); capInput?.focus(); return; }
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding server…'; }
+    try {
+      const res = await fetch('/api/admin/servers/add', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-auth-token': this.token }, body: JSON.stringify({ url: url.replace(/\/+$/, ''), name, capacity }) });
+      const d = await res.json();
+      if (!res.ok || !d.success) { this.toast(d.error || 'Could not add server', 'er'); return; }
+      if (urlInput) urlInput.value = '';
+      if (nameInput) nameInput.value = '';
+      this.toast('Server link added to the fleet', 'ok');
+      this.adminLoadFleet(true);
+    } catch (e) { this.toast(e.message || 'Network error while adding server', 'er'); }
+    finally { if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-link"></i> Add Server Link'; } }
   },
 
   async adminFleetAdd() {
