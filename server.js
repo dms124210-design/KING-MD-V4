@@ -2275,6 +2275,21 @@ function findManagedEngine(id) {
   const raw = String(id || '').trim();
   return SERVER_LIST.find((server, i) => server.id === raw || server.name === raw || ('server-' + (i + 1)) === raw || server.appName === raw);
 }
+
+// Capacity controls in the fleet UI use a dedicated route. Accept both the
+// registry ID and legacy labels such as server-1, then persist the new limit.
+async function handleServerCapacity(req, res) {
+  const server = findManagedEngine(req.params.id);
+  if (!server) return res.status(404).json({ success: false, error: 'Server not found in the registered fleet.' });
+  const raw = Number(req.body && (req.body.capacity ?? req.body.slots));
+  if (!Number.isFinite(raw) || raw < 1 || raw > 10000) return res.status(400).json({ success: false, error: 'Capacity must be between 1 and 10000.' });
+  server.capacity = Math.floor(raw);
+  try { saveServers(); }
+  catch (e) { return res.status(500).json({ success: false, error: 'Could not save server capacity: ' + String(e.message || e) }); }
+  return res.json({ success: true, server, capacity: server.capacity });
+}
+app.patch('/api/admin/servers/:id/capacity', requireUser, adminOnly, handleServerCapacity);
+app.patch('/admin/servers/:id/capacity', requireUser, adminOnly, handleServerCapacity);
 app.get('/api/admin/servers/:id/logs', requireUser, adminOnly, async (req, res) => {
   const server = findManagedEngine(req.params.id);
   if (!server) return res.status(404).json({ success: false, error: 'Server not found in the registered fleet.' });
