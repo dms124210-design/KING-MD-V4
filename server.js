@@ -120,21 +120,51 @@ const BOTS_FILE = path.join(DATA_DIR, 'bots.json');
 const PAIR_BRIDGE_KEY = process.env.PAIR_BRIDGE_KEY || PAIRING_CONFIG.PAIR_BRIDGE_KEY;
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const SERVERS_FILE = path.join(DATA_DIR, 'servers.json');
-const DEFAULT_ENGINE_URLS = (process.env.SERVERS || process.env.ENGINE_URLS || process.env.ENGINE_URL || (PAIRING_CONFIG.ENGINE_URLS || []).join('https://zippy-wonder-production-ac76d924.up.railway.app'))
-  .split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean);
+const configuredEngineValue = process.env.SERVERS || process.env.ENGINE_URLS || process.env.ENGINE_URL;
+const DEFAULT_ENGINE_URLS = (configuredEngineValue
+  ? configuredEngineValue.split(',')
+  : (PAIRING_CONFIG.ENGINE_URLS || []))
+  .map(s => String(s || '').trim())
+  .filter(Boolean)
+  .map(s => (/^https?:\/\//i.test(s) ? s : 'https://' + s).replace(/\/+$/, ''));
 let SERVER_LIST = loadJsonFile(SERVERS_FILE, null);
-if (!Array.isArray(SERVER_LIST) || !SERVER_LIST.length) {
-  SERVER_LIST = DEFAULT_ENGINE_URLS.map((url, i) => ({ id: 'server-' + (i + 1), name: 'KING MD Server ' + (i + 1), url, capacity: Number(process.env.SLOTS_PER_SERVER || 25), enabled: true, createdAt: new Date().toISOString() }));
-  saveJsonFile(SERVERS_FILE, SERVER_LIST);
+if (!Array.isArray(SERVER_LIST)) SERVER_LIST = [];
+// Keep existing admin settings, but make sure every configured default engine
+// is present. Older saved servers.json files must not hide newly configured engines.
+for (const [i, url] of DEFAULT_ENGINE_URLS.entries()) {
+  if (!SERVER_LIST.some(x => x && String(x.url || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '').toLowerCase() === url.replace(/^https?:\/\//i, '').toLowerCase())) {
+    SERVER_LIST.push({ id: 'server-' + (i + 1), name: 'KING MD Server ' + (i + 1), url,
+      capacity: Number(process.env.SLOTS_PER_SERVER || 25), enabled: true, createdAt: new Date().toISOString() });
+  }
 }
+if (!SERVER_LIST.length) {
+  SERVER_LIST = DEFAULT_ENGINE_URLS.map((url, i) => ({ id: 'server-' + (i + 1), name: 'KING MD Server ' + (i + 1), url,
+    capacity: Number(process.env.SLOTS_PER_SERVER || 25), enabled: true, createdAt: new Date().toISOString() }));
+}
+saveJsonFile(SERVERS_FILE, SERVER_LIST);
 let ENGINE_URLS = [];
 function refreshServerUrls() {
-  ENGINE_URLS = SERVER_LIST.filter(x => x && x.enabled !== false && /^https:\/\//i.test(String(x.url || '')))
+  // Normalize legacy saved entries such as "kingmd.up.railway.app".
+  // Without the scheme, the previous filter silently discarded healthy servers.
+  for (const server of SERVER_LIST) {
+    if (!server || !server.url) continue;
+    const value = String(server.url).trim();
+    server.url = (/^https?:\/\//i.test(value) ? value : 'https://' + value).replace(/\/+$/, '');
+  }
+  ENGINE_URLS = SERVER_LIST
+    .filter(x => x && x.enabled !== false && /^https:\/\//i.test(String(x.url || '')))
     .map(x => String(x.url).replace(/\/+$/, ''));
 }
 refreshServerUrls();
 const ENGINE_URL = ENGINE_URLS[0] || 'kingmd.up.railway.app';
-function saveServers() { saveJsonFile(SERVERS_FILE, SERVER_LIST); refreshServerUrls(); }
+function saveServers() {
+  saveJsonFile(SERVERS_FILE, SERVER_LIST);
+  refreshServerUrls();
+  // Keep admin-added engine URLs across restarts and server instances.
+  persistSupabaseState('servers', SERVER_LIST).catch(error =>
+    console.error('[Servers] Cloud registry save failed:', error.message || error)
+  );
+}
 function serverInfoForEngine(engineUrl) {
   const usedUrl = String(engineUrl || '').replace(/\/+$/, '');
   const serverIndex = SERVER_LIST.findIndex(server =>
@@ -147,7 +177,7 @@ function serverInfoForEngine(engineUrl) {
   };
 }
 function serverStatsConfig() {
-  return { totalServers: SERVER_LIST.length, activeServers: ENGINE_URLS.length,
+  return { totalServers: ENGINE_URLS.length, activeServers: ENGINE_URLS.length,
     totalSlots: SERVER_LIST.filter(x => x.enabled !== false).reduce((n, x) => n + Math.max(0, Number(x.capacity) || 25), 0) };
 }
 
@@ -1893,7 +1923,14 @@ async function readFleetStatus() {
     if (real && real.length) {
       const all = await engineFetchAll('/api/status?numbers=' + encodeURIComponent(real.join(',')));
       const merged = {};
-      for (const d of all) Object.assign(merged, d.bots || {});
+      for (const d of all) {
+        for (const [number, info] of Object.entries(d.bots || {})) {
+          const previous = merged[number];
+          const isOnline = info && (info.connected === true || normalizeBotState(info.state, info) === 'online');
+          const previousOnline = previous && (previous.connected === true || normalizeBotState(previous.state, previous) === 'online');
+          if (!previous || isOnline || !previousOnline) merged[number] = info;
+        }
+      }
       const bots = {};
       real.forEach(n => {
         const info = merged[n];
@@ -1907,7 +1944,14 @@ async function readFleetStatus() {
   const started = Date.now();
   const all = await engineFetchAll('/api/status?numbers=' + encodeURIComponent(numbers.join(',')));
   const merged = {};
-  for (const d of all) Object.assign(merged, d.bots || {});
+  for (const d of all) {
+    for (const [number, info] of Object.entries(d.bots || {})) {
+      const previous = merged[number];
+      const isOnline = info && (info.connected === true || normalizeBotState(info.state, info) === 'online');
+      const previousOnline = previous && (previous.connected === true || normalizeBotState(previous.state, previous) === 'online');
+      if (!previous || isOnline || !previousOnline) merged[number] = info;
+    }
+  }
   const bots = {};
   numbers.forEach(n => {
     const info = merged[n];
@@ -2177,7 +2221,9 @@ app.get('/api/admin/servers/alerts', requireUser, adminOnly, (req, res) => res.j
 
 function handleAddServer(req, res) {
   const body = req.body || {};
-  const url = String(body.url || body.serverUrl || body.engineUrl || '').trim().replace(/\/+$/, '');
+  let url = String(body.url || body.serverUrl || body.engineUrl || '').trim();
+  if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+  url = url.replace(/\/+$/, '');
   const name = String(body.name || ('KING MD Server ' + (SERVER_LIST.length + 1))).trim().slice(0, 60);
   const capacity = Math.max(1, Math.min(10000, Number(body.capacity || body.slots || SLOTS_PER_SERVER) || SLOTS_PER_SERVER));
   let parsed;
@@ -2358,12 +2404,12 @@ app.get('/api/admin/monitoring', requireUser, adminOnly, async (req, res) => {
     const perServer = await Promise.all(ENGINE_URLS.map(async (base, i) => {
       try {
         const d = await fetchFromEngine(base, '/api/count');
-        return { server: 'KING MD Engine ' + (i + 1), healthy: true, alive: Number(d.total || 0), dead: 0, ms: fleet.ms };
+        return { server: i + 1, healthy: true, alive: Number(d.total || 0), dead: 0, ms: fleet.ms };
       } catch (_) {
-        return { server: 'KING MD Engine ' + (i + 1), healthy: false, alive: 0, dead: 0, ms: 0 };
+        return { server: i + 1, healthy: false, alive: 0, dead: 0, ms: 0 };
       }
     }));
-    res.json({ success: true, alive, dead, total: sessions.length, avgMs: fleet.ms, healthyServers: perServer.filter(x => x.healthy).length, totalServers: serverStatsConfig().totalServers, perServer });
+    res.json({ success: true, alive, dead, total: sessions.length, avgMs: fleet.ms, healthyServers: perServer.filter(x => x.healthy).length, totalServers: ENGINE_URLS.length, perServer });
   } catch (e) {
     res.status(502).json({ success: false, error: 'WhatsApp engine status unavailable: ' + e.message });
   }
