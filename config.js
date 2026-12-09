@@ -5,8 +5,8 @@ module.exports = Object.freeze({
   APP_NAME: 'KING MD V4',
 
   // Supabase project URL is public; the service-role key is PRIVATE.
-  SUPABASE_URL: 'https://pehcsbcrdpfogtbkyjdb.supabase.co',
-  SUPABASE_SECRET_KEY: '', // Paste a newly rotated Supabase service-role/secret key here.
+  SUPABASE_URL: 'https://hqtufpkvikwobhqxdcfo.supabase.co',
+  SUPABASE_SECRET_KEY: 'sb_secret_8CHFOlVcNIoLcSe-u6wUXg_7xcfdM5E', // Paste a newly rotated Supabase service-role/secret key here.
 
   // Owner verification for Auto Follow. Replace both placeholders with your own values.
   // ADMIN_DOB format: YYYY-MM-DD. ADMIN_PIN: private numeric PIN (not shown to users).
