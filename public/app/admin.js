@@ -521,7 +521,8 @@
       var ACCTS = (data.herokuAccounts || []).map(function (a) { return ['acct:' + a.n, 'Server account ' + a.n + (a.email ? ' · ' + a.email : ''), all.filter(function (s) { return (s.herokuAcct || 1) === a.n; }).length]; });
       var FSHOW = function () { return ACCTS.concat([['all', 'All servers', all.length], ['over', 'Over their limit', nOver], ['down', 'Down or failed', nDown], ['restart', 'Restarting', nRs], ['upfail', 'Update failed', all.filter(function (s) { return !!s.redeployError; }).length], ['prem', 'Premium servers', all.filter(function (s) { return s.premiumOnly; }).length], ['admin', 'Admin-only servers', all.filter(function (s) { return s.adminOnly; }).length]]); };
       var shown = shownList(), nSel = Object.keys(sel).filter(function (k) { return sel[k]; }).length;
-      b.innerHTML = '<div class="ad-tiles three"><div class="ad-tile"><b>' + act.length + '</b><small>Servers live</small></div><div class="ad-tile"><b>' + F(bots) + '</b><small>Bots</small></div><div class="ad-tile"><b class="' + (room ? '' : 'er') + '">' + F(room) + '</b><small>Free places</small></div></div>' +
+      b.innerHTML = (RO() ? '' : '<div class="card" style="margin:0 0 14px;padding:14px"><div class="sec" style="margin-top:0"><h3>Add an existing server</h3><span>Paste its Railway link here</span></div><label class="ad-lbl">Server link</label><input class="inp" type="url" data-fleet-server-url placeholder="kingmd.up.railway.app" autocomplete="url"><div class="ad-ddrow two" style="margin-top:8px"><div><label class="ad-lbl">Server name (optional)</label><input class="inp" data-fleet-server-name placeholder="KING MD Server" maxlength="60"></div><div><label class="ad-lbl">Bot slots</label><input class="inp" type="number" min="1" max="10000" value="25" data-fleet-server-cap></div></div><button class="btn block tap" data-fleet-register style="margin-top:10px">' + ic('link') + ' Add Server Link</button></div>') +
+        '<div class="ad-tiles three"><div class="ad-tile"><b>' + act.length + '</b><small>Servers live</small></div><div class="ad-tile"><b>' + F(bots) + '</b><small>Bots</small></div><div class="ad-tile"><b class="' + (room ? '' : 'er') + '">' + F(room) + '</b><small>Free places</small></div></div>' +
         '<div class="ad-ddrow two" style="margin-top:14px">' + dd('Show', FSHOW().filter(function (x) { return x[0] === filt; })[0][1], 'show') + dd('Sort by', FSORT.filter(function (x) { return x[0] === sortBy; })[0][1], 'sort') + '</div>' +
         (RO() ? '' : '<div class="ad-tools"><button class="btn alt sm tap" data-sel>' + ic('check') + ' ' + (selMode ? 'Done' : 'Select') + '</button>' + (selMode ? '<button class="btn alt sm tap" data-all>Select all shown</button>' : '<button class="btn alt sm tap" data-pair>' + ic('link') + ' Pair to server</button><button class="btn alt sm tap" data-flog>' + ic('code') + ' Live logs</button><button class="btn sm tap" data-add>' + ic('plus') + ' Add servers</button>') + '<span data-cancelslot>' + (updRunning ? cancelBtn() : '') + '</span></div>') +
         '<div data-updq></div><div data-delq></div>' +
@@ -530,6 +531,20 @@
         (RO() ? '' : '<div class="sec"><h3>Automatic care</h3></div><div class="grp" data-auto><div class="row"><div class="rt"><small>Loading…</small></div></div></div>') +
         (RO() ? '' : '<div class="grp" style="margin-top:14px">' + toolRow(['a-move', 'Move bots between servers or accounts', 'arrow', '#7c3aed', '#5b21b6', '']) + '</div>') +
         (selMode ? '<div class="ad-selbar"><b>' + nSel + ' selected</b><button class="ad-act tap" data-ba="update">' + ic('refresh') + '<span>Update</span></button><button class="ad-act tap" data-ba="limit">' + ic('sliders') + '<span>Limit</span></button><button class="ad-act tap gold" data-ba="premium">' + ic('crown') + '<span>Premium</span></button><button class="ad-act tap" data-ba="admin">' + ic('shield') + '<span>Admin only</span></button><button class="ad-act tap er" data-ba="delete">' + ic('trash') + '<span>Delete</span></button><span data-cancelslot>' + (updRunning ? cancelBtn(true) : '') + '</span></div>' : '');
+      var regLink = $('[data-fleet-register]', b); if (regLink) regLink.onclick = function () {
+        var url = String($('[data-fleet-server-url]', b).value || '').trim();
+        var name = String($('[data-fleet-server-name]', b).value || '').trim();
+        var capacity = parseInt($('[data-fleet-server-cap]', b).value, 10) || 25;
+        if (!url) return KM.toast('Paste the server link first', 'er');
+        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+        var parsed; try { parsed = new URL(url); } catch (_) {}
+        if (!parsed || parsed.protocol !== 'https:' || !parsed.hostname || parsed.username || parsed.password) return KM.toast('Enter a valid HTTPS server link', 'er');
+        regLink.disabled = true; regLink.textContent = 'Adding server…';
+        api('/api/admin/servers/add', { method: 'POST', body: { url: url, name: name, capacity: capacity } }).then(function (d) {
+          if (d.success) { KM.toast('Server link added. Checking its status…', 'ok'); load(); }
+          else { regLink.disabled = false; regLink.innerHTML = ic('link') + ' Add Server Link'; KM.toast(d.error || 'Could not add server', 'er'); }
+        }).catch(function () { regLink.disabled = false; regLink.innerHTML = ic('link') + ' Add Server Link'; });
+      };
       $('[data-dd="show"]', b).onclick = function () { pick('Show', FSHOW().map(function (x) { return { v: x[0], l: x[1], s: x[2] + ' server' + (x[2] === 1 ? '' : 's') }; }), filt, function (v) { filt = v; paint(); }); };
       $('[data-dd="sort"]', b).onclick = function () { pick('Sort servers by', FSORT.map(function (x) { return { v: x[0], l: x[1] }; }), sortBy, function (v) { sortBy = v; paint(); }); };
       var sb = $('[data-sel]', b); if (sb) sb.onclick = function () {
