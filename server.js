@@ -110,7 +110,7 @@ try {
 } catch (err) {
   console.warn('[OAuth] oauth.config.json unavailable; using environment variables:', err.message);
 }
-const APP_URL = (process.env.APP_URL || OAUTH_FILE_CONFIG.appUrl || 'https://king-md-v4-com.up.railway.app').replace(/\/+$/, '');
+const APP_URL = (process.env.APP_URL || OAUTH_FILE_CONFIG.appUrl || 'kingmd-v4-254.up.railway.app').replace(/\/+$/, '');
 const JWT_SECRET = process.env.JWT_SECRET || PAIRING_CONFIG.JWT_SECRET;
 // Vercel functions are read-only except for /tmp. Local JSON is only a cache;
 // Supabase is the shared persistent store when configured.
