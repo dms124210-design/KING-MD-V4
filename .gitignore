@@ -10,3 +10,9 @@ data/private-provider-config.json.tmp
 
 # Local private overrides
 config.local.js
+cd /path/to/KING-MD-V4
+git status
+git pull --rebase origin main
+git add .
+git commit -m "Add deployment files"
+git push origin main
