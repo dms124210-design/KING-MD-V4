@@ -86,6 +86,7 @@
         '<div class="net"><i class="live" data-dot></i><span data-net>Checking servers…</span></div></section>' +
       '<div data-inst></div>' +
       '<div data-appcoin></div>' +
+      '<section class="card" data-gift-leaderboard hidden style="margin:14px 0;padding:14px;cursor:pointer"><div style="display:flex;align-items:center;gap:12px"><div style="width:54px;height:54px;border-radius:16px;background:rgba(245,180,23,.16);display:grid;place-items:center;font-size:30px">🏆</div><div style="flex:1;min-width:0"><b>Gift leaderboard</b><div data-gift-leaderboard-sub class="sub">Top gifters today · tap to see rankings</div></div><span style="font-size:22px">›</span></div></section>' +
       KM.adCard() +
       '<div class="sec rise" style="--i:2"><h3>Quick actions</h3></div>' +
       '<nav class="qa rise" style="--i:3">' +
@@ -124,6 +125,31 @@
       KM.adCard() +
       '<div class="foot rise" style="--i:8"><b>KING MD V4</b><br>Free WhatsApp bot · 24/7 · by KING MDTech</div>';
 
+    var giftBoard = $('[data-gift-leaderboard]', body);
+    function loadGiftBoard() {
+      if (!giftBoard || !KM.token) { if (giftBoard) giftBoard.hidden = true; return; }
+      KM.api('/api/gifts/leaderboard/status?period=daily').then(function (r) {
+        if (!alive || !r.d || !r.d.success || !r.d.eligible) { giftBoard.hidden = true; return; }
+        giftBoard.hidden = false;
+        var sub = $('[data-gift-leaderboard-sub]', giftBoard);
+        if (sub) sub.textContent = (r.d.leaderboard || []).length + ' gifters today · tap to see rankings';
+      }).catch(function () { giftBoard.hidden = true; });
+    }
+    function openGiftBoard(period) {
+      period = period === 'weekly' ? 'weekly' : 'daily';
+      KM.api('/api/gifts/leaderboard/status?period=' + period).then(function (r) {
+        if (!r.d || !r.d.success || !r.d.eligible) return;
+        var rows = r.d.leaderboard || [];
+        var html = '<div style="display:flex;gap:6px;margin-bottom:12px"><button class="btn ' + (period === 'daily' ? '' : 'alt') + ' tap" data-daily style="flex:1">Daily ranking</button><button class="btn ' + (period === 'weekly' ? '' : 'alt') + ' tap" data-weekly style="flex:1">Weekly</button></div><div style="text-align:center;color:#f6c744;font-weight:700;margin:8px 0 14px">⏱ Resets daily at midnight</div>';
+        html += rows.length ? rows.map(function (u, i) { return '<div style="display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)"><b style="width:24px;text-align:center">' + (i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1) + '</b><div style="width:42px;height:42px;border-radius:50%;overflow:hidden;background:#a33bb5;display:grid;place-items:center;color:white;font-weight:800">' + (u.avatar ? '<img src="' + String(u.avatar).replace(/&/g,'&amp;').replace(/"/g,'&quot;') + '" style="width:100%;height:100%;object-fit:cover">' : String(u.name || u.username || 'U').slice(0,1).toUpperCase()) + '</div><div style="flex:1;min-width:0"><b>' + String(u.name || u.username || 'User').replace(/[<>]/g,'') + '</b><div class="sub">@' + String(u.username || 'user').replace(/[<>]/g,'') + '</div></div><b style="color:#f6c744">🪙 ' + Number(u.coins || 0) + '</b></div>'; }).join('') : '<div class="empty">No gifts sent in this period yet.</div>';
+        var sh = KM.sheet({ title: '🏆 Gift leaderboard', html: html });
+        $('[data-daily]', sh.el).onclick = function () { sh.close(); openGiftBoard('daily'); };
+        $('[data-weekly]', sh.el).onclick = function () { sh.close(); openGiftBoard('weekly'); };
+      });
+    }
+    if (giftBoard) giftBoard.onclick = function () { openGiftBoard('daily'); };
+    loadGiftBoard();
+    var offGiftBoard = KM.on('ready', loadGiftBoard);
     var sx = $('[data-sx]', body), offSx = KM.on('season', function () { if (alive) sx.innerHTML = KM.seasonCard ? KM.seasonCard() : ''; });   // the celebration card (nothing while none is on)
     sx.innerHTML = KM.seasonCard ? KM.seasonCard() : '';
     var ins = $('[data-inst]', body), offIn = KM.on('install', function () { if (!alive) return; ins.innerHTML = KM.installCard ? KM.installCard() : ''; });   // "Install the app" (only on the app's own address, in a browser)
@@ -213,6 +239,6 @@
       });
     })();
     KM.mountAds(scr); load();
-    return { show: function () { KM.mountAds(scr); }, destroy: function () { alive = false; try { offAc(); } catch (e) {} clearInterval(iv); off(); off2(); offSx(); offIn(); off3(); } };
+    return { show: function () { KM.mountAds(scr); }, destroy: function () { alive = false; try { offAc(); } catch (e) {} clearInterval(iv); off(); off2(); offSx(); offIn(); if (offGiftBoard) offGiftBoard(); off3(); } };
   } });
 })();

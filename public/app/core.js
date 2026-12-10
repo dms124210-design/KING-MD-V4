@@ -607,7 +607,7 @@
   KM.frame = function (scr, o) {
     o = o || {}; var bar = '';
     if (o.bar === 'brand') {
-      bar = '<div class="bar"><div class="logo"><img src="/logo.png" alt=""></div><div class="brand"><b>KING MD V4</b><span>WhatsApp bot</span></div><div class="acts" data-hdr></div></div>';
+      bar = '<div class="bar"><div class="logo"><img src="/logo.png" alt=""></div><div class="brand"><b>KING MD V4 <small data-km-version style="font-size:10px;color:var(--p);font-weight:800">v0.0.2.0</small></b><span>WhatsApp bot</span></div><div class="acts" data-hdr></div></div>';
     } else if (o.bar === 'push') {
       var ico = o.logo ? '<span class="bico lg"><img src="/logo.png" alt=""></span>' : o.icon ? '<span class="bico" style="--a:' + (o.ia || '#ff6aa8') + ';--b:' + (o.ib || '#e11d63') + '">' + KM.ic(o.icon) + '</span>' : '';
       bar = '<div class="bar"><button class="back tap" data-back aria-label="Back">' + KM.ic('chevL') + '</button>' + ico + '<div class="ttl">' + KM.esc(o.title || '') + (o.verified ? ' ' + KM.vBadge(15) : '') + (o.sub ? '<small>' + KM.esc(o.sub) + '</small>' : '') + '</div><div class="acts">' + (o.acts || '') + '</div></div>';
@@ -617,7 +617,17 @@
     scr.innerHTML = bar + '<div class="body' + (o.tab ? ' tabpad' : '') + '"></div>';
     var b = $('.body', scr), barEl = $('.bar', scr), bk = $('[data-back]', scr);
     if (bk) bk.addEventListener('click', function () { KM.buzz(6); KM.back(); });
-    if (o.bar === 'brand') KM.header($('[data-hdr]', scr));
+    if (o.bar === 'brand') {
+      KM.header($('[data-hdr]', scr));
+      var versionEl = $('[data-km-version]', scr);
+      if (versionEl) {
+        var cachedVersion = KM.ls.get('eh_app_version');
+        if (cachedVersion) versionEl.textContent = cachedVersion;
+        fetch('/api/version', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
+          if (v && v.success && v.version) { versionEl.textContent = v.version; KM.ls.set('eh_app_version', v.version); }
+        }).catch(function () {});
+      }
+    }
     return { bar: barEl, body: b };
   };
 
