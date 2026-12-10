@@ -2676,7 +2676,7 @@ body.adm-app .toasts{left:12px;right:12px;bottom:calc(76px + var(--aa-sab));alig
 
 <header class="header" id="header">
   <nav class="nav">
-    <div class="logo" onclick="if(window._ehApp){A.appHome();return}A.go('home')"><img src="/logo.png" alt="" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--bd);flex-shrink:0"><span>KING MD V4</span></div>
+    <div class="logo" onclick="if(window._ehApp){A.appHome();return}A.go('home')"><img src="/logo.png" alt="" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--bd);flex-shrink:0"><span>KING MD V4 <small id="siteVersion" style="font-size:10px;color:var(--p);font-weight:800">v0.0.2.0</small></span></div>
     <div class="dk-nav" id="dkNav" aria-label="Pages">
       <a onclick="A.go('home')">Home</a>
       <a onclick="A.quickDeployBot()">Deploy</a>
@@ -2842,6 +2842,13 @@ body.adm-app .toasts{left:12px;right:12px;bottom:calc(76px + var(--aa-sab));alig
         <button class="btn bp" onclick="A.redeemCode()"><i class="fas fa-gift"></i> Redeem</button>
       </div>
     </div>
+    <section id="giftLeaderboardCard" class="card" style="display:none;margin-top:.9rem;padding:14px;cursor:pointer" onclick="A.openGiftLeaderboard()">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:58px;height:58px;flex:none;border-radius:17px;background:linear-gradient(145deg,rgba(245,180,23,.24),rgba(245,180,23,.07));border:1px solid rgba(245,180,23,.35);display:grid;place-items:center;font-size:31px">🏆</div>
+        <div style="min-width:0;flex:1"><b style="font-size:1.08rem">Gift leaderboard</b><div id="giftLeaderboardSub" style="color:var(--t2);font-size:.86rem;margin-top:3px">Top gifters today · tap to see rankings</div></div>
+        <div id="giftLeaderboardAvatars" style="display:flex;align-items:center"></div><i class="fas fa-chevron-right" style="color:var(--t2);margin-left:6px"></i>
+      </div>
+    </section>
 
     <!-- Live stats: the same numbers for everyone, refreshed every minute -->
     <section class="ls">
@@ -9238,6 +9245,36 @@ const A = {
     } catch (_) { this.toast('Network error', 'er'); }
     btn.disabled = false;
   },
+  async _loadGiftLeaderboard(period = 'daily') {
+    const card = document.getElementById('giftLeaderboardCard');
+    if (!card || !this.token) { if (card) card.style.display = 'none'; return; }
+    try {
+      const res = await fetch('/api/gifts/leaderboard/status?period=' + encodeURIComponent(period), { headers: { 'x-auth-token': this.token } });
+      const data = await res.json();
+      if (!data.success || !data.eligible) { card.style.display = 'none'; return; }
+      card.style.display = '';
+      const rows = Array.isArray(data.leaderboard) ? data.leaderboard : [];
+      const sub = document.getElementById('giftLeaderboardSub');
+      const avatars = document.getElementById('giftLeaderboardAvatars');
+      if (sub) sub.textContent = rows.length + ' gifter' + (rows.length === 1 ? '' : 's') + (period === 'weekly' ? ' this week' : ' today') + ' · tap to see rankings';
+      if (avatars) avatars.innerHTML = rows.slice(0,3).map((u,i) => '<span title="' + this._escHTML(u.username || u.name || 'User') + '" style="width:39px;height:39px;margin-left:' + (i ? '-11px' : '0') + ';border:2px solid #17171d;border-radius:50%;overflow:hidden;background:#a33bb5;color:white;display:grid;place-items:center;font-weight:800">' + (u.avatar ? '<img src="' + this._escHTML(u.avatar) + '" style="width:100%;height:100%;object-fit:cover">' : this._escHTML((u.name || u.username || 'U').slice(0,1).toUpperCase())) + '</span>').join('');
+      this._giftLeaderboardRows = rows;
+    } catch (_) { card.style.display = 'none'; }
+  },
+  _escHTML(value) { return String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); },
+  async openGiftLeaderboard(period = 'daily') {
+    const res = await fetch('/api/gifts/leaderboard/status?period=' + encodeURIComponent(period), { headers: { 'x-auth-token': this.token || '' } });
+    const data = await res.json();
+    if (!data.success || !data.eligible) { const c = document.getElementById('giftLeaderboardCard'); if (c) c.style.display = 'none'; return; }
+    const rows = data.leaderboard || [];
+    const tabs = '<div style="display:flex;gap:6px;background:#222229;border-radius:14px;padding:5px;margin:12px 0"><button class="btn ' + (period === 'daily' ? 'bp' : 'bs') + '" onclick="A.openGiftLeaderboard(\'daily\')" style="flex:1">Daily ranking</button><button class="btn ' + (period === 'weekly' ? 'bp' : 'bs') + '" onclick="A.openGiftLeaderboard(\'weekly\')" style="flex:1">Weekly</button></div>';
+    const list = rows.length ? rows.map((u,i) => '<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)"><div style="width:28px;text-align:center;font-size:20px">' + (i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)) + '</div><div style="width:48px;height:48px;border-radius:50%;overflow:hidden;background:#a33bb5;display:grid;place-items:center;color:white;font-weight:800">' + (u.avatar ? '<img src="' + this._escHTML(u.avatar) + '" style="width:100%;height:100%;object-fit:cover">' : this._escHTML((u.name || u.username || 'U').slice(0,1).toUpperCase())) + '</div><div style="flex:1;min-width:0"><b>' + this._escHTML(u.name || u.username || 'User') + '</b><div style="color:var(--t2);font-size:.86rem">@' + this._escHTML(u.username || 'user') + '</div></div><b style="color:#f6c744;font-size:1.1rem">🪙 ' + Number(u.coins || 0) + '</b></div>').join('') : '<div style="text-align:center;padding:28px;color:var(--t2)">No gifts sent in this ranking period yet.</div>';
+    const html = '<div style="max-height:65vh;overflow:auto"><div style="font-size:1.2rem;font-weight:800">🏆 Gift leaderboard</div><div style="color:var(--t2)">Top gifters by coins sent</div>' + tabs + '<div style="text-align:center;color:#f6c744;font-weight:700;padding:5px">⏱ Resets daily at midnight</div>' + list + '</div>';
+    this.openM('giftLeaderboard');
+    const modal = document.getElementById('m-giftLeaderboard');
+    if (modal) modal.querySelector('.mc').innerHTML = '<button class="mc-close" onclick="A.closeM(\'giftLeaderboard\')"><i class="fas fa-times"></i></button>' + html;
+    this._loadGiftLeaderboard(period);
+  },
   async redeemCode() {
     const code = document.getElementById('redeemIn').value.trim();
     if (!code) { this.toast('Enter a code', 'er'); return; }
@@ -9247,7 +9284,7 @@ const A = {
       if (pk && pk.success && pk.needsNumber) return this._redeemNumOpen(code, pk, () => { document.getElementById('redeemIn').value = ''; this._loadMyBotsCard(); });
       const res = await fetch('/api/redeem', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-auth-token': this.token }, body: JSON.stringify({ code }) });
       const data = await res.json();
-      if (data.success) { this.toast(data.message, 'ok'); document.getElementById('redeemIn').value = ''; await this._refreshUser(); this._loadMyBotsCard(); }
+      if (data.success) { this.toast(data.message, 'ok'); document.getElementById('redeemIn').value = ''; await this._refreshUser(); this._loadGiftLeaderboard('daily'); this._loadMyBotsCard(); }
       else this.toast(data.error || 'Invalid code', 'er');
     } catch { this.toast('Network error', 'er'); }
   },
@@ -17093,5 +17130,13 @@ async function submitReportToTelegram(e) {
 <!-- Branded offline screen — auto-shown the moment the connection drops -->
 
 <script src="/app/celebrate.js" defer></script>
+<script>
+(function(){
+  fetch('/api/version',{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){
+    if(v&&v.success&&v.version){var el=document.getElementById('siteVersion');if(el)el.textContent=v.version;}
+  }).catch(function(){});
+})();
+</script>
+<div class="modal" id="m-giftLeaderboard"><div class="mc"><button class="mc-close" onclick="A.closeM('giftLeaderboard')"><i class="fas fa-times"></i></button></div></div>
 </body>
 </html>
