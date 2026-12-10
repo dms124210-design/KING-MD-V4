@@ -9259,15 +9259,15 @@ const A = {
   _emailAuthStep: 1,
   toggleEmailAuthMode() {
     this._emailAuthMode = this._emailAuthMode === 'login' ? 'register' : 'login';
-    this._emailAuthStep = 1;
+    this._emailAuthStep = 2;
     const name = document.getElementById('accountName');
     const pass = document.getElementById('accountPassword');
     const submit = document.getElementById('accountEmailSubmit');
     const toggle = document.getElementById('accountModeToggle');
     const err = document.getElementById('accountAuthError');
-    if (name) { name.style.display = 'none'; name.value = ''; }
+    if (name) { name.style.display = this._emailAuthMode === 'register' ? '' : 'none'; if (this._emailAuthMode === 'login') name.value = ''; }
     if (pass) pass.autocomplete = this._emailAuthMode === 'login' ? 'current-password' : 'new-password';
-    if (submit) submit.textContent = this._emailAuthMode === 'login' ? 'Sign in with email' : 'Continue';
+    if (submit) submit.textContent = this._emailAuthMode === 'login' ? 'Sign in with email' : 'Create my account';
     if (toggle) toggle.textContent = this._emailAuthMode === 'login' ? 'Create new account' : 'I already have an account';
     if (err) { err.style.display = 'none'; err.textContent = ''; }
   },
@@ -9281,10 +9281,6 @@ const A = {
     err.style.display = 'none';
     if (!/^\S+@\S+\.\S+$/.test(email)) return fail('Enter a valid email address.');
     if (password.length < 8) return fail('Password must be at least 8 characters.');
-    if (this._emailAuthMode === 'register' && this._emailAuthStep === 1) {
-      this._emailAuthStep = 2; nameEl.style.display = ''; nameEl.focus();
-      submit.textContent = 'Create my account'; return;
-    }
     const name = nameEl ? nameEl.value.trim() : '';
     if (this._emailAuthMode === 'register' && name.length < 2) return fail('Please enter your name (at least 2 characters).');
     submit.disabled = true; submit.textContent = 'Please wait…';
@@ -9297,7 +9293,7 @@ const A = {
       await this._refreshUser(); this._closeLoginModal(); this._loadMyBotsCard();
       if (this.user) { this.toast('Welcome, ' + (this.user.username || this.user.firstName || 'KING MD') + '! 👋', 'ok'); this._routeSharedLink(); }
     } catch (e) { fail(e.message || 'Network error. Please try again.'); }
-    finally { submit.disabled = false; submit.textContent = this._emailAuthMode === 'login' ? 'Sign in with email' : (this._emailAuthStep === 2 ? 'Create my account' : 'Continue'); }
+    finally { submit.disabled = false; submit.textContent = this._emailAuthMode === 'login' ? 'Sign in with email' : 'Create my account'; }
   },
 
   async forgotPassword() {
