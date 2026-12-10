@@ -638,8 +638,18 @@ function isAdminAccount(u) { return !!(u && (u.isAdmin || isOwner(u.email, u.pho
 
 // Load shared state before each request so separate Vercel instances see the same data.
 app.use(async (req, res, next) => {
-  try { await hydrateSupabaseState(); next(); }
-  catch (error) { console.error('[Supabase] State load failed:', error.message || error); next(); }
+  try {
+    await hydrateSupabaseState();
+    next();
+  } catch (error) {
+    console.error('[Supabase] State load failed:', error.message || error);
+    // Authentication must not continue against an empty per-instance cache on
+    // Vercel: doing so can create duplicate users or reject valid existing users.
+    if (/^\/api\/auth\/(register|login|check-email)/.test(req.path) && (process.env.VERCEL || process.env.NETLIFY)) {
+      return res.status(503).json({ success: false, error: 'Account storage is temporarily unavailable. Please check the Supabase connection and try again.' });
+    }
+    next();
+  }
 });
 
 // Do not finish a serverless response while a write triggered by that request
@@ -1335,11 +1345,21 @@ app.post('/api/auth/register', async (req, res) => {
       createdAt: new Date().toISOString(),
       hideBalance: false, hideFollowers: false, hideFollowing: false, hideLikes: false, apiKeys: []
     };
+    // Vercel instances are ephemeral. Never report a successful signup unless
+    // the account has been committed to the shared Supabase state store.
+    if ((process.env.VERCEL || process.env.NETLIFY) && !supabase) {
+      return res.status(503).json({ success: false, error: 'Account storage is not configured. Please contact the site administrator.' });
+    }
     users.push(u);
-    saveUsers();
+    const saved = await saveUsers();
+    if (supabase && saved !== true) {
+      users = users.filter(x => x.id !== u.id);
+      return res.status(503).json({ success: false, error: 'Your account could not be saved. Please try again in a moment.' });
+    }
     res.status(201).json({ success: true, token: tokenFor(u), user: publicUser(u), signupBonusCoins: owner ? 9999 : 3 });
   } catch (e) {
-    res.status(500).json({ success: false, error: 'Could not create your account.' });
+    console.error('[Auth] Registration failed:', e && (e.stack || e.message) || e);
+    res.status(500).json({ success: false, error: 'Could not create your account. Please try again.' });
   }
 });
 

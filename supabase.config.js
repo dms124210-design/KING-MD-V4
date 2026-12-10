@@ -1,10 +1,10 @@
 'use strict';
-// Server-side Supabase client. Public URL may come from config.js; private key must
-// be supplied as a runtime secret and must never be committed to source control.
+// Server-side Supabase client. All configuration is read from config.js only.
+// Keep this file server-only; never import it from browser code.
 const { createClient } = require('@supabase/supabase-js');
 const publicConfig = require('./config');
-const SUPABASE_URL = String(process.env.SUPABASE_URL || publicConfig.SUPABASE_URL || '').trim();
-const SUPABASE_SERVICE_ROLE_KEY = String(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || publicConfig.SUPABASE_SECRET_KEY || '').trim();
+const SUPABASE_URL = String(publicConfig.SUPABASE_URL || '').trim();
+const SUPABASE_SERVICE_ROLE_KEY = String(publicConfig.SUPABASE_SECRET_KEY || '').trim();
 const hasProjectUrl = /^https:\/\/[^/]+\.supabase\.co\/?$/.test(SUPABASE_URL);
 const SUPABASE_CONFIGURED = Boolean(hasProjectUrl && SUPABASE_SERVICE_ROLE_KEY);
 function createSupabaseClient() {
