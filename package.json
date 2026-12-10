@@ -3,7 +3,10 @@
   "version": "1.0.2",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "build": "node scripts/bump-version.js",
+    "update": "node scripts/bump-version.js",
+    "version:show": "node -e \"console.log(require('./version.json').version)\""
   },
   "engines": {
     "node": ">=18"

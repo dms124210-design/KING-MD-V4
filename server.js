@@ -782,6 +782,9 @@ app.post('/api/redeem', requireUser, (req,res)=>{
   else if(row.type==='pro') { const base=Math.max(Date.now(),Date.parse(req.account.premiumUntil||'')||0); req.account.premiumUntil=new Date(base+v*30*86400000).toISOString(); req.account.isPremium=true; }
   else if(row.type==='verification') { const base=Math.max(Date.now(),Date.parse(req.account.verificationUntil||'')||0); req.account.verificationUntil=new Date(base+v*86400000).toISOString(); }
   row.usedBy=Array.isArray(row.usedBy)?row.usedBy:[]; row.usedBy.push(req.account.id); row.lastUsedAt=new Date().toISOString();
+  // A successful redeem unlocks the Gift leaderboard for this account.
+  req.account.hasRedeemedGiftCode = true;
+  req.account.lastRedeemedAt = row.lastUsedAt;
   saveJsonFile(REDEEM_CODES_FILE,redeemCodes); saveUsers();
   const names={bot_space:'bot space(s)',referral:'referral credit(s)',coins:'KM coins',pro:'Premium month(s)',verification:'verified badge day(s)'};
   res.json({success:true,message:`Code redeemed! You received ${v} ${names[row.type]||'reward(s)'}.`});
@@ -1308,6 +1311,19 @@ app.get(['/api/altcha/challenge', '/altcha/challenge'], (req, res) => {
   res.json(makeAltchaChallenge());
 });
 
+// Public, cache-safe build version used by the website and app header.
+const VERSION_FILE = path.join(__dirname, 'version.json');
+function readAppVersion() {
+  try {
+    const data = JSON.parse(fs.readFileSync(VERSION_FILE, 'utf8'));
+    return { name: data.name || 'KING MD V4', version: data.version || 'v0.0.2.0', updatedAt: data.updatedAt || null };
+  } catch (_) { return { name: 'KING MD V4', version: 'v0.0.2.0', updatedAt: null }; }
+}
+app.get('/api/version', (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  res.json({ success: true, ...readAppVersion() });
+});
+
 app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'KING MD V4' }));
 app.get('/health', (req, res) => res.json({ status: 'ok', service: 'KING MD V4' }));
 
@@ -1351,10 +1367,15 @@ app.post('/api/auth/register', async (req, res) => {
       return res.status(503).json({ success: false, error: 'Account storage is not configured. Please contact the site administrator.' });
     }
     users.push(u);
-    const saved = await saveUsers();
-    if (supabase && saved !== true) {
+    let saved = false;
+    try { saved = await saveUsers(); } catch (saveError) {
+      console.error('[Auth] User persistence failed:', saveError && (saveError.message || saveError));
+    }
+    if ((process.env.VERCEL || process.env.NETLIFY) && (!supabase || saved !== true)) {
       users = users.filter(x => x.id !== u.id);
-      return res.status(503).json({ success: false, error: 'Your account could not be saved. Please try again in a moment.' });
+      return res.status(503).json({ success: false, error: !supabase
+        ? 'Account database is not configured on this deployment. Please contact the administrator.'
+        : 'KING MD could not save your account to Supabase. Please try again shortly.' });
     }
     res.status(201).json({ success: true, token: tokenFor(u), user: publicUser(u), signupBonusCoins: owner ? 9999 : 3 });
   } catch (e) {
@@ -1540,7 +1561,7 @@ app.get('/api/onboarding/check-username', (req, res) => {
   res.json({ available: !taken, reason: taken ? 'Username already taken' : '', suggestions });
 });
 
-app.post('/api/onboarding/complete', upload.single('photo'), (req, res) => {
+app.post('/api/onboarding/complete', upload.single('photo'), async (req, res) => {
   const key = String(req.body.token || '');
   const x = readOnboardingTicket(key);
   if (!x) return res.status(401).json({ success: false, error: 'Your sign-up session expired. Please sign in again.' });
@@ -1569,7 +1590,14 @@ app.post('/api/onboarding/complete', upload.single('photo'), (req, res) => {
     hideBalance: false, hideFollowers: false, hideFollowing: false, hideLikes: false, apiKeys: []
   };
   users.push(u);
-  saveUsers();
+  let saved = false;
+  try { saved = await saveUsers(); } catch (saveError) {
+    console.error('[Auth] OAuth onboarding persistence failed:', saveError && (saveError.message || saveError));
+  }
+  if ((process.env.VERCEL || process.env.NETLIFY) && (!supabase || saved !== true)) {
+    users = users.filter(item => item.id !== u.id);
+    return res.status(503).json({ success: false, error: 'KING MD could not save your account to the database. Please try again shortly.' });
+  }
   res.json({ success: true, token: tokenFor(u), signupBonusCoins: owner ? 9999 : 3, numberLinked: false });
 });
 
@@ -3452,17 +3480,32 @@ function giftCoinHistory(user, what, amount, detail, id) {
   user.coinHistory = user.coinHistory.slice(0, 500);
 }
 function giftLeaderboard(period) {
-  const now = Date.now(), start = period === 'weekly' ? now - 7 * 86400000 : new Date().setHours(0,0,0,0);
+  const now = Date.now();
+  const nairobiParts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Nairobi', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(now));
+  const part = type => Number(nairobiParts.find(x => x.type === type)?.value || 0);
+  const nairobiMidnight = Date.UTC(part('year'), part('month') - 1, part('day')) - 3 * 60 * 60 * 1000;
+  const start = period === 'weekly' ? now - 7 * 86400000 : nairobiMidnight;
   const totals = new Map();
   (v12Data.gifts || []).filter(g => g.status === 'accepted' && Date.parse(g.createdAt || '') >= start).forEach(g => {
-    const row = totals.get(g.fromUserId) || { userId: g.fromUserId, username: g.fromUsername, coins: 0, gifts: 0 };
+    const sender = users.find(u => u.id === g.fromUserId);
+    const row = totals.get(g.fromUserId) || { userId: g.fromUserId, username: g.fromUsername || sender?.username || 'User', name: sender?.name || g.fromUsername || 'User', avatar: sender?.avatar || sender?.photo || '', coins: 0, gifts: 0 };
     row.coins += Number(g.amount || 0); row.gifts += 1; totals.set(g.fromUserId, row);
   });
   return [...totals.values()].sort((a,b) => b.coins-a.coins || b.gifts-a.gifts).slice(0,50).map((r,i) => ({ rank:i+1, ...r }));
 }
-app.get('/api/gifts/leaderboard', (req,res) => {
+function hasRedeemedGiftCode(account) {
+  if (account?.hasRedeemedGiftCode) return true;
+  return (redeemCodes || []).some(code => Array.isArray(code.usedBy) && code.usedBy.includes(account?.id));
+}
+app.get('/api/gifts/leaderboard', requireUser, (req,res) => {
+  if (!hasRedeemedGiftCode(req.account)) return res.status(403).json({ success:false, error:'Redeem a gift code to unlock the Gift leaderboard.' });
   const period = String(req.query.period || 'daily').toLowerCase() === 'weekly' ? 'weekly' : 'daily';
   res.json({ success:true, period, leaderboard:giftLeaderboard(period) });
+});
+app.get('/api/gifts/leaderboard/status', requireUser, (req,res) => {
+  const period = String(req.query.period || 'daily').toLowerCase() === 'weekly' ? 'weekly' : 'daily';
+  const eligible = hasRedeemedGiftCode(req.account);
+  res.json({ success:true, eligible, period, leaderboard: eligible ? giftLeaderboard(period) : [] });
 });
 const VIRTUAL_GIFT_CATALOG = [
   {id:'forever-rosa',name:'Forever Rosa',emoji:'🌹',amount:2},

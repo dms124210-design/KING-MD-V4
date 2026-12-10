@@ -3,7 +3,7 @@ services:
     name: king-md-v7
     runtime: node
     plan: starter
-    buildCommand: npm install
+    buildCommand: npm install && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     disk:
